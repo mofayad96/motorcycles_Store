@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice {{ sale.invoice_number }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        @media print { .no-print { display: none; } }
+    </style>
+</head>
+<body>
+<div class="container mt-4">
+    <div class="d-flex align-items-center justify-content-between">
+        <h1>Invoice {{ sale.invoice_number }}</h1>
+        <button class="btn btn-secondary no-print" onclick="window.print()">Print</button>
+    </div>
+    <div class="row mt-3">
+        <div class="col-md-6">
+            <div class="card p-3">
+                <h5>Customer</h5>
+                <p>{{ sale.customer.full_name }}<br>{{ sale.customer.phone_number }}<br>{{ sale.customer.email }}</p>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card p-3">
+                <h5>Sale</h5>
+                <p><strong>Date:</strong> {{ sale.created_at }}<br>
+                <strong>Motorcycle:</strong> {{ sale.motorcycle }}<br>
+                <strong>Quantity:</strong> {{ sale.quantity }}<br>
+                <strong>Unit price:</strong> ${{ sale.unit_price|floatformat:2 }}<br>
+                <strong>Total:</strong> ${{ sale.total_price|floatformat:2 }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+
+
+

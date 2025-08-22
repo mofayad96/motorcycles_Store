@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Motorcycle List - Motors</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .card-item { transition: transform 0.2s; }
+        .card-item:hover { transform: translateY(-5px); box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .image { height: 200px; object-fit: cover; }
+    </style>
+    {% load humanize %}
+    {% load static %}
+    {% load i18n %}
+    {% load tz %}
+    {% load l10n %}
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'motors:motorcycle_list' %}">🏍️ Motors</a>
+            <div class="d-flex">
+                {% if user.is_authenticated %}
+                    <a class="btn btn-outline-light me-2" href="{% url 'motors:reports_dashboard' %}">Reports</a>
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button class="btn btn-outline-light">Logout</button>
+                    </form>
+                {% else %}
+                    <a class="btn btn-outline-light" href="{% url 'login' %}">Login</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="d-flex align-items-center justify-content-between">
+            <h1 class="mb-3">Motorcycles</h1>
+            <div class="d-flex gap-2">
+                {% if user.is_authenticated %}
+                    <a class="btn btn-outline-secondary" href="{% url 'motors:sale_create' %}">Record Sale</a>
+                {% endif %}
+                {% if perms.motors.add_motorcycle %}
+                    <a class="btn btn-primary" href="{% url 'motors:motorcycle_create' %}">Add Motorcycle</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <form method="get" class="row g-2 mb-3">
+            <div class="col-md-4">
+                <select name="brand" class="form-select" onchange="this.form.submit()">
+                    <option value="">All Brands</option>
+                    {% for brand in brands %}
+                        <option value="{{ brand.id }}" {% if selected_brand|default:'' == brand.id|stringformat:'s' %}selected{% endif %}>{{ brand.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </form>
+
+        {% if motorcycles %}
+            <div class="row">
+                {% for mc in motorcycles %}
+                <div class="col-md-4 mb-4">
+                    <div class="card card-item h-100">
+                        {% if mc.image %}
+                            <img src="{{ mc.image.url }}" class="card-img-top image" alt="{{ mc.name }}">
+                        {% else %}
+                            <div class="card-img-top image bg-light d-flex align-items-center justify-content-center">
+                                <span class="text-muted">No Image</span>
+                            </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">{{ mc.brand.name }} {{ mc.name }}</h5>
+                            <p class="card-text">
+                                <strong>Year:</strong> {{ mc.year }}<br>
+                                <strong>Price:</strong> ${{ mc.price|floatformat:2 }}<br>
+                                {% if mc.description %}
+                                    <strong>Description:</strong> {{ mc.description|truncatewords:20 }}
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="card-footer d-flex gap-2">
+                            {% if user.is_authenticated %}
+                                <a href="{% url 'motors:sale_create' %}?motorcycle={{ mc.id }}&unit_price={{ mc.price }}" class="btn btn-sm btn-success">Sell</a>
+                            {% endif %}
+                            {% if perms.motors.change_motorcycle or perms.motors.delete_motorcycle %}
+                            {% if perms.motors.change_motorcycle %}
+                                <a href="{% url 'motors:motorcycle_update' mc.id %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                            {% endif %}
+                            {% if perms.motors.delete_motorcycle %}
+                                <form method="post" action="{% url 'motors:motorcycle_delete' mc.id %}" class="ms-auto">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this motorcycle?')">Delete</button>
+                                </form>
+                            {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                <h4>No motorcycles available</h4>
+                <p>Please add motorcycles through the admin panel or the Add button above.</p>
+                <a href="{% url 'admin:index' %}" class="btn btn-primary">Go to Admin</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    </body>
+    </html>
+
+

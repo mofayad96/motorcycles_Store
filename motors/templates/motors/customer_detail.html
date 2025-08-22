@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container mt-4">
+    <div class="d-flex align-items-center justify-content-between">
+        <h1>{{ customer.full_name }}</h1>
+        {% if perms.motors.change_customer %}
+        <a class="btn btn-primary" href="{% url 'motors:customer_update' customer.id %}">Edit</a>
+        {% endif %}
+    </div>
+    <div class="row mt-3">
+        <div class="col-md-6">
+            <div class="card p-3">
+                <h5>Profile</h5>
+                <p><strong>Phone:</strong> {{ customer.phone_number }}</p>
+                <p><strong>Email:</strong> {{ customer.email }}</p>
+                <p><strong>Address:</strong><br>{{ customer.address|linebreaksbr }}</p>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card p-3">
+                <h5>Quick Actions</h5>
+                {% if user.is_authenticated %}
+                <a class="btn btn-outline-success" href="{% url 'motors:sale_create' %}?customer={{ customer.id }}">Record Sale</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <h3>Sales</h3>
+        <table class="table table-sm">
+            <thead><tr><th>Invoice</th><th>Date</th><th>Motorcycle</th><th>Total</th></tr></thead>
+            <tbody>
+                {% for s in sales %}
+                <tr>
+                    <td><a href="{% url 'motors:invoice_detail' s.invoice_number %}">{{ s.invoice_number }}</a></td>
+                    <td>{{ s.created_at }}</td>
+                    <td>{{ s.motorcycle }}</td>
+                    <td>${{ s.total_price|floatformat:2 }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="text-muted">No sales yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-4">
+        <h3>Maintenance Requests</h3>
+        <table class="table table-sm">
+            <thead><tr><th>#</th><th>Status</th><th>Technician</th><th>Scheduled</th><th></th></tr></thead>
+            <tbody>
+                {% for r in maintenance_requests %}
+                <tr>
+                    <td>{{ r.id }}</td>
+                    <td>{{ r.get_status_display }}</td>
+                    <td>{{ r.assigned_technician }}</td>
+                    <td>{{ r.scheduled_at }}</td>
+                    <td><a class="btn btn-sm btn-outline-primary" href="{% url 'motors:maintenance_detail' r.id %}">View</a></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-muted">No maintenance yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>
+
